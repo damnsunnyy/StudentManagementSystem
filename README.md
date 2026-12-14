@@ -122,13 +122,3 @@ The model tests cover email normalization, required fields, allowed course and s
 6. Explain the React → Express → Mongoose → MongoDB data flow and show `/api/health`.
 
 Use fictional sample records only. Do not commit `.env` or real student information.
-
-## Project scope and engineering notes
-
-> **Project focus:** MERN classroom application for student enrollment, curriculum management, role-based access and exports.
-
-The project supports a MongoDB-backed server and a seeded browser demo mode. The static demo must not be confused with a production multi-user deployment.
-
-### Verification status
-
-Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
