@@ -74,14 +74,26 @@ Open the Vite URL printed in the terminal (usually <http://localhost:5173>). The
 
 The local classroom setup provisions an administrator account in `.env` (the credential is not committed). Standard users can create their own accounts from the sign-in screen; registration always assigns the read-only `user` role.
 
-- Administrator: `admin@nexacampus.edu` / `CampusAdmin2026!` — can create, edit, and delete student records.
-- Standard user demo: `user@nexacampus.edu` / `CampusUser2026!` — can view and search records, but cannot change them. You can also register another standard user from the sign-in screen.
+- Administrator demo login uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env` and can create, edit, and delete student records.
+- Standard-user demo login uses `USER_EMAIL` and `USER_PASSWORD` from `.env` and is read-only. Both demo accounts remain disabled until you replace the sample placeholders with unique passwords of at least 12 characters.
 
 Registration validates a 2–80 character name, email format, matching confirmation, and a password of 8–128 characters containing uppercase, lowercase, and numeric characters. Passwords are salted and hashed before they are stored in MongoDB.
 
-Change the administrator password in `.env` before sharing the project. `AUTH_SECRET` signs eight-hour API tokens; keep it private. This is a local proof of concept, not a production user-management system.
+Use unique passwords for any configured demo accounts. `AUTH_SECRET` must be a unique random value of at least 32 characters and signs eight-hour API tokens; keep it private. `CORS_ORIGINS` controls which browser origins may call the API. This is a local proof of concept, not a production user-management system.
 
 If MongoDB is not configured or unavailable, `/api/health` reports the database as offline and persistent API operations cannot be completed; the React app still demonstrates CRUD in local-storage demo mode.
+
+## Quality checks
+
+GitHub Actions runs the API tests, server JavaScript syntax checks, and Vite production build. The test suite also checks that placeholder demo credentials stay disabled, CORS rejects untrusted browser origins, and security headers are present.
+
+```bash
+npm run check:server
+npm test
+npm run build
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## API
 
