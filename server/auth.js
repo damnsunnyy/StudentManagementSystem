@@ -4,7 +4,20 @@ import User from './models/User.js';
 
 const scrypt = promisify(crypto.scrypt);
 
-const secret = process.env.AUTH_SECRET || 'nexacampus-local-demo-change-this-secret';
+export function resolveAuthSecret(env = process.env) {
+  if (env.AUTH_SECRET) {
+    if (env.AUTH_SECRET.length < 32) {
+      throw new Error('AUTH_SECRET must contain at least 32 characters.');
+    }
+    return env.AUTH_SECRET;
+  }
+  if (env.NODE_ENV === 'production') {
+    throw new Error('AUTH_SECRET must be configured before starting in production.');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const secret = resolveAuthSecret();
 const demoAccounts = [
   { email: process.env.ADMIN_EMAIL || 'admin@nexacampus.edu', password: process.env.ADMIN_PASSWORD, name: 'Jamie Davis', role: 'admin' },
   { email: process.env.USER_EMAIL || 'user@nexacampus.edu', password: process.env.USER_PASSWORD, name: 'Taylor Morgan', role: 'user' },
