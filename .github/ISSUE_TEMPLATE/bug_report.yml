@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible NexaCampus issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include student records, passwords, tokens, or database exports."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Authentication and roles
+        - Student records
+        - Curriculum
+        - Reports and exports
+        - MongoDB connection
+        - Frontend experience
+    validations:
+      required: true
