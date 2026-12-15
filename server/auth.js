@@ -4,10 +4,17 @@ import User from './models/User.js';
 
 const scrypt = promisify(crypto.scrypt);
 
-const secret = process.env.AUTH_SECRET || 'nexacampus-local-demo-change-this-secret';
+const secret = process.env.AUTH_SECRET || '';
+if (secret.length < 32 || secret.startsWith('replace-with')) {
+  throw new Error('AUTH_SECRET must be a unique random value of at least 32 characters.');
+}
+
+const isConfiguredDemoPassword = (password) =>
+  typeof password === 'string' && password.length >= 12 && !password.startsWith('replace-with');
+
 const demoAccounts = [
-  { email: process.env.ADMIN_EMAIL || 'admin@nexacampus.edu', password: process.env.ADMIN_PASSWORD, name: 'Jamie Davis', role: 'admin' },
-  { email: process.env.USER_EMAIL || 'user@nexacampus.edu', password: process.env.USER_PASSWORD, name: 'Taylor Morgan', role: 'user' },
+  { email: process.env.ADMIN_EMAIL || 'admin@nexacampus.edu', password: isConfiguredDemoPassword(process.env.ADMIN_PASSWORD) ? process.env.ADMIN_PASSWORD : null, name: 'Jamie Davis', role: 'admin' },
+  { email: process.env.USER_EMAIL || 'user@nexacampus.edu', password: isConfiguredDemoPassword(process.env.USER_PASSWORD) ? process.env.USER_PASSWORD : null, name: 'Taylor Morgan', role: 'user' },
 ];
 
 function sign(value) {
