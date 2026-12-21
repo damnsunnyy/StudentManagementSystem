@@ -6,6 +6,7 @@ import studentsRouter from './routes/students.js';
 import { createRegisteredAccount, findDemoAccount, findDemoAccountForRole, findRegisteredAccount, issueToken, requireAuth } from './auth.js';
 import programsRouter from './routes/programs.js';
 import { seedCurriculum } from './curriculumSeed.js';
+import { createRateLimit } from './rateLimit.js';
 
 export const app = express();
 
@@ -30,6 +31,8 @@ app.use((_req, res, next) => {
 });
 app.use(express.json({ limit: '32kb' }));
 
+const authRateLimit = createRateLimit({ limit: 10, windowMs: 15 * 60 * 1000 });
+
 app.get('/api/health', (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({
@@ -37,7 +40,7 @@ app.get('/api/health', (_req, res) => {
     database: connected ? 'connected' : 'offline',
   });
 });
-app.post('/api/auth/register', async (req, res, next) => {
+app.post('/api/auth/register', authRateLimit, async (req, res, next) => {
   const { name, email, password } = req.body || {};
   if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 80) {
     return res.status(400).json({ message: 'Name must be between 2 and 80 characters.' });
@@ -53,13 +56,13 @@ app.post('/api/auth/register', async (req, res, next) => {
     res.status(201).json({ token: issueToken(user), user });
   } catch (error) { next(error); }
 });
-app.post('/api/auth/demo', (req, res) => {
+app.post('/api/auth/demo', authRateLimit, (req, res) => {
   const account = findDemoAccountForRole(req.body?.role);
   if (!account) return res.status(404).json({ message: 'That demo role is not configured.' });
   const { password: _password, ...user } = account;
   res.json({ token: issueToken(account), user });
 });
-app.post('/api/auth/login', async (req, res, next) => {
+app.post('/api/auth/login', authRateLimit, async (req, res, next) => {
   try {
   if (typeof req.body?.email !== 'string' || typeof req.body?.password !== 'string' || !req.body.email.trim() || !req.body.password) {
     return res.status(400).json({ message: 'Enter your email address and password.' });
